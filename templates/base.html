@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ValueSERP Search - Multi-query search with Tabulator tables and CSV export">
+    <title>{% block title %}ValueSERP Search{% endblock %}</title>
+
+    <!-- Tabler CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+    <!-- Tabulator CSS (simple theme — clean, neutral, blends with Tabler) -->
+    <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator_simple.min.css">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="theme-light">
+    <div class="page">
+        <!-- Navbar -->
+        <header class="navbar navbar-expand-md d-print-none">
+            <div class="container-xl">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-btn">
+                    <a href="/" id="nav-brand-link">
+                        ValueSERP Search
+                    </a>
+                </h1>
+                <div class="navbar-nav flex-row order-md-last">
+                    <div class="nav-item me-2">
+                        <a href="/api/docs/" target="_blank" class="nav-link" id="nav-swagger-link">
+                            <i class="ti ti-api me-1"></i>
+                            API Docs
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="https://www.valueserp.com" target="_blank" class="nav-link" id="nav-api-link">
+                            <i class="ti ti-external-link me-1"></i>
+                            ValueSERP
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Body -->
+        <div class="page-wrapper">
+            <div class="page-body">
+                <div class="container-xl">
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer footer-transparent d-print-none">
+                <div class="container-xl">
+                    <div class="row text-center align-items-center">
+                        <div class="col-12">
+                            <ul class="list-inline list-inline-dots mb-0">
+                                <li class="list-inline-item">
+                                    &copy; 2026 ValueSERP Search Tool
+                                </li>
+                                <li class="list-inline-item">
+                                    Built with Django REST Framework &amp; Tabler
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Tabler JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js"></script>
+    <!-- Tabulator JS -->
+    <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

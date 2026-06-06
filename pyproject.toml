@@ -1,0 +1,12 @@
+[project]
+name = "valueserp-project"
+version = "0.1.0"
+description = "ValueSERP Search – DRF API + Tabulator.js"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.32.3",
+    "django>=5.1.0",
+    "djangorestframework>=3.15.0",
+    "drf-spectacular>=0.28.0",
+]

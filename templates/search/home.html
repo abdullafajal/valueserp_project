@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}ValueSERP Search — Multi-Query Search & CSV Export{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Make Tabulator blend seamlessly with Tabler cards */
+    .tabulator {
+        border: none !important;
+        font-family: inherit !important;
+        font-size: 0.875rem !important;
+        background: transparent !important;
+    }
+    .tabulator .tabulator-header {
+        background: var(--tblr-bg-surface) !important;
+        border-bottom: 1px solid var(--tblr-border-color) !important;
+    }
+    .tabulator .tabulator-header .tabulator-col {
+        background: transparent !important;
+        border-right: 1px solid var(--tblr-border-color) !important;
+    }
+    .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+        color: var(--tblr-secondary) !important;
+        font-weight: 600 !important;
+        font-size: 0.75rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.04em !important;
+    }
+    .tabulator .tabulator-header .tabulator-col .tabulator-header-filter input {
+        border: 1px solid var(--tblr-border-color) !important;
+        border-radius: var(--tblr-border-radius) !important;
+        padding: 0.25rem 0.5rem !important;
+        font-size: 0.8125rem !important;
+        background: var(--tblr-bg-forms) !important;
+        color: var(--tblr-body-color) !important;
+        outline: none !important;
+    }
+    .tabulator .tabulator-header .tabulator-col .tabulator-header-filter input:focus {
+        border-color: var(--tblr-primary) !important;
+        box-shadow: 0 0 0 0.25rem rgba(var(--tblr-primary-rgb), 0.25) !important;
+    }
+    .tabulator .tabulator-tableholder .tabulator-table .tabulator-row {
+        background: var(--tblr-bg-surface) !important;
+        border-bottom: 1px solid var(--tblr-border-color) !important;
+        color: var(--tblr-body-color) !important;
+    }
+    .tabulator .tabulator-tableholder .tabulator-table .tabulator-row:hover {
+        background: var(--tblr-bg-surface-secondary) !important;
+    }
+    .tabulator .tabulator-tableholder .tabulator-table .tabulator-row .tabulator-cell {
+        border-right: none !important;
+        padding: 0.5rem 0.75rem !important;
+    }
+    .tabulator .tabulator-footer {
+        background: var(--tblr-bg-surface) !important;
+        border-top: 1px solid var(--tblr-border-color) !important;
+        color: var(--tblr-secondary) !important;
+        padding: 0.5rem !important;
+    }
+    .tabulator .tabulator-footer .tabulator-page {
+        background: transparent !important;
+        border: 1px solid var(--tblr-border-color) !important;
+        color: var(--tblr-body-color) !important;
+        border-radius: var(--tblr-border-radius) !important;
+        padding: 0.25rem 0.5rem !important;
+        margin: 0 2px !important;
+        font-size: 0.8125rem !important;
+    }
+    .tabulator .tabulator-footer .tabulator-page:hover {
+        background: var(--tblr-bg-surface-secondary) !important;
+    }
+    .tabulator .tabulator-footer .tabulator-page.active {
+        background: var(--tblr-primary) !important;
+        color: #fff !important;
+        border-color: var(--tblr-primary) !important;
+    }
+    .tabulator .tabulator-footer .tabulator-page[disabled] {
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header d-print-none mb-4">
+    <div class="row align-items-center">
+        <div class="col-auto">
+            <div class="page-pretitle">DRF + ValueSERP Integration</div>
+            <h2 class="page-title">
+                <i class="ti ti-search me-2"></i>Multi-Query Search
+            </h2>
+        </div>
+        <div class="col-auto ms-auto d-flex gap-2">
+            <a href="/api/docs/" target="_blank" class="btn btn-outline-primary" id="btn-api-docs">
+                <i class="ti ti-api me-2"></i>Swagger Docs
+            </a>
+            <button class="btn btn-success d-none" id="btn-download-csv" onclick="downloadCSV()">
+                <i class="ti ti-download me-2"></i>Download CSV
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Search Form Card -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="ti ti-forms me-2"></i>Enter Search Queries
+        </h3>
+        <div class="card-actions">
+            <span class="badge bg-blue-lt">Up to 5 queries</span>
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- Alert Container -->
+        <div id="alert-container"></div>
+
+        <form id="search-form" onsubmit="return handleSearch(event)">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label required" for="query_1">Search Query 1</label>
+                    <input type="text" class="form-control" id="query_1"
+                           placeholder="e.g. Python Django tutorial" required maxlength="200">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="query_2">Search Query 2</label>
+                    <input type="text" class="form-control" id="query_2"
+                           placeholder="e.g. REST API best practices" maxlength="200">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="query_3">Search Query 3</label>
+                    <input type="text" class="form-control" id="query_3"
+                           placeholder="e.g. Machine learning basics" maxlength="200">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="query_4">Search Query 4</label>
+                    <input type="text" class="form-control" id="query_4"
+                           placeholder="e.g. Cloud computing AWS" maxlength="200">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="query_5">Search Query 5</label>
+                    <input type="text" class="form-control" id="query_5"
+                           placeholder="e.g. Data visualization tools" maxlength="200">
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary" id="btn-search">
+                    <i class="ti ti-search me-2"></i>Search All Queries
+                </button>
+                <button type="reset" class="btn btn-ghost-secondary" id="btn-clear" onclick="clearResults()">
+                    <i class="ti ti-x me-2"></i>Clear
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Results Container — Tabulator tables injected here via JS -->
+<div id="results-container"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ── CSRF helper ── */
+function getCSRFToken() {
+    const c = document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='));
+    return c ? c.split('=')[1] : '';
+}
+
+/* ── Alert helper (Tabler markup) ── */
+function showAlert(type, title, message) {
+    const icons = {danger:'alert-circle', warning:'alert-triangle', success:'check', info:'info-circle'};
+    document.getElementById('alert-container').innerHTML = `
+        <div class="alert alert-${type} alert-dismissible" role="alert">
+            <div class="d-flex">
+                <div><i class="ti ti-${icons[type]||'info-circle'} me-2 alert-icon"></i></div>
+                <div>
+                    <h4 class="alert-title">${title}</h4>
+                    <div class="text-secondary">${message}</div>
+                </div>
+            </div>
+            <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>`;
+}
+
+/* ── Tabulator instance storage ── */
+let tabulatorTables = [];
+
+/* ── Handle Search — calls DRF API ── */
+async function handleSearch(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-search');
+    const container = document.getElementById('results-container');
+
+    const queries = [];
+    for (let i = 1; i <= 5; i++) {
+        const val = document.getElementById('query_' + i).value.trim();
+        if (val) queries.push(val);
+    }
+    if (!queries.length) {
+        showAlert('warning', 'Validation Error', 'Please enter at least one search query.');
+        return false;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Searching…';
+    container.innerHTML = '';
+    document.getElementById('alert-container').innerHTML = '';
+    document.getElementById('btn-download-csv').classList.add('d-none');
+    tabulatorTables = [];
+
+    try {
+        const res = await fetch('/api/search/', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json', 'X-CSRFToken': getCSRFToken()},
+            body: JSON.stringify({queries}),
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            showAlert('danger', 'API Error (' + res.status + ')', err.detail || JSON.stringify(err));
+            return false;
+        }
+        renderResults(await res.json());
+        document.getElementById('btn-download-csv').classList.remove('d-none');
+    } catch (err) {
+        showAlert('danger', 'Network Error', 'Could not reach the API: ' + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ti ti-search me-2"></i>Search All Queries';
+    }
+    return false;
+}
+
+/* ── Render results — one Tabulator table per query inside a Tabler card ── */
+function renderResults(allResults) {
+    const container = document.getElementById('results-container');
+    const total = allResults.reduce((s, q) => s + (q.results ? q.results.length : 0), 0);
+
+    container.innerHTML = `
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h3 class="mb-0"><i class="ti ti-list-search me-2"></i>Search Results</h3>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="badge bg-cyan-lt">${allResults.length} ${allResults.length === 1 ? 'query' : 'queries'}</span>
+                <span class="badge bg-green-lt">${total} results</span>
+                <button class="btn btn-sm btn-outline-success" onclick="downloadCSV()">
+                    <i class="ti ti-file-spreadsheet me-1"></i>Export CSV
+                </button>
+            </div>
+        </div>`;
+
+    allResults.forEach(function (qr, idx) {
+        const tableId = 'tabulator-' + idx;
+        const hasResults = qr.results && qr.results.length > 0;
+        const hasError = !!qr.error;
+
+        let statusBadge = '';
+        if (hasError && !hasResults) {
+            statusBadge = '<span class="badge bg-red-lt"><i class="ti ti-alert-triangle me-1"></i>' + qr.error + '</span>';
+        } else if (hasResults) {
+            statusBadge = '<span class="badge bg-green-lt"><i class="ti ti-check me-1"></i>' + qr.results.length + ' results</span>';
+        }
+
+        let body = '';
+        if (hasResults) {
+            body = '<div id="' + tableId + '"></div>';
+        } else if (hasError) {
+            body = '<div class="card-body"><div class="empty"><div class="empty-icon"><i class="ti ti-alert-circle icon" style="font-size:3rem;color:var(--tblr-danger)"></i></div><p class="empty-title">Error</p><p class="empty-subtitle text-secondary">' + qr.error + '</p></div></div>';
+        }
+
+        container.insertAdjacentHTML('beforeend',
+            '<div class="card mb-3">' +
+                '<div class="card-header"><h3 class="card-title"><span class="badge bg-blue me-2">' + (idx+1) + '</span>"' + qr.query + '"</h3><div class="card-actions">' + statusBadge + '</div></div>' +
+                body +
+            '</div>'
+        );
+
+        if (hasResults) {
+            var table = new Tabulator('#' + tableId, {
+                data: qr.results,
+                layout: "fitColumns",
+                responsiveLayout: "collapse",
+                pagination: true,
+                paginationSize: 10,
+                placeholder: "No results to display",
+                columns: [
+                    {
+                        title: "#",
+                        field: "position",
+                        width: 60,
+                        hozAlign: "center",
+                        headerSort: true,
+                    },
+                    {
+                        title: "Title",
+                        field: "title",
+                        minWidth: 200,
+                        headerFilter: "input",
+                        headerFilterPlaceholder: "Filter…",
+                    },
+                    {
+                        title: "Domain",
+                        field: "domain",
+                        width: 160,
+                        headerFilter: "input",
+                        headerFilterPlaceholder: "Filter…",
+                        formatter: function(cell) {
+                            return '<span class="badge bg-azure-lt">' + cell.getValue() + '</span>';
+                        },
+                    },
+                    {
+                        title: "Snippet",
+                        field: "snippet",
+                        minWidth: 250,
+                        headerFilter: "input",
+                        headerFilterPlaceholder: "Filter…",
+                        formatter: "textarea",
+                    },
+                    {
+                        title: "Link",
+                        field: "link",
+                        width: 70,
+                        hozAlign: "center",
+                        headerSort: false,
+                        formatter: function(cell) {
+                            return '<a href="' + cell.getValue() + '" target="_blank" rel="noopener" class="btn btn-sm btn-ghost-primary"><i class="ti ti-external-link"></i></a>';
+                        },
+                    },
+                ],
+            });
+            tabulatorTables.push(table);
+        }
+    });
+}
+
+/* ── Download CSV ── */
+function downloadCSV() {
+    window.location.href = '/api/search/download-csv/';
+}
+
+/* ── Clear ── */
+function clearResults() {
+    document.getElementById('results-container').innerHTML = '';
+    document.getElementById('alert-container').innerHTML = '';
+    document.getElementById('btn-download-csv').classList.add('d-none');
+    tabulatorTables = [];
+}
+</script>
+{% endblock %}
